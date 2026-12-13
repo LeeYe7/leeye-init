@@ -1,25 +1,28 @@
 # LeeYe Init
 
-面向 Debian、Ubuntu VPS 的中文交互式初始化脚本。当前版本为 **1.2.1**。每次选择一个模块，检查计划后再执行，操作结束会返回菜单。
-
-运行环境需要 Bash 4.3 或更高版本、systemd、APT、GNU coreutils 和 util-linux。已在 Debian 12 和 Ubuntu 24.04 的 amd64 云镜像上做过虚拟机测试。首次操作生产服务器前，请准备好云控制台或其他独立的管理方式，并保留当前 SSH 会话。
+**LeeYe Init v1.2.1** 是一款面向 Debian 和 Ubuntu VPS 的中文初始化脚本。通过交互菜单管理系统更新、SSH、防火墙、用户、Swap 和 BBR。
 
 ## 快速开始
 
-只需将 [`leeye-init`](leeye-init) 复制到服务器，无需构建。在文件所在目录执行以下命令。
+### 一键安装
+
+使用 root 或有 sudo 权限的账户登录服务器，执行以下命令。
 
 ```bash
-bash leeye-init --version
-sudo bash leeye-init --check
-sudo bash leeye-init --dry-run
-sudo bash leeye-init
+curl -fsSL https://raw.githubusercontent.com/LeeYe7/leeye-init/main/leeye-init -o leeye-init && bash ./leeye-init
 ```
 
-首次进入菜单会询问是否安装快捷命令。确认后脚本会安装到 `/usr/local/bin/leeye-init`，并创建快捷命令 `/usr/local/bin/ini`。升级时运行新版文件并确认更新，然后用 `ini --version` 复核。普通用户在交互终端执行 `ini` 时会尝试通过 sudo 提权。
+看到「安装 ini 快捷命令」时，按 **Enter** 完成安装并进入主菜单。输入 `99` 查看服务器状态，输入 `0` 退出。
 
-如果已有其他程序占用安装路径，脚本会保留原文件并继续进入菜单。此时请使用 `sudo bash ./leeye-init`，下文的 `sudo ini` 也请替换成这个命令。
+### 再次启动
 
-也可以从 [GitHub 仓库](https://github.com/LeeYe7/leeye-init) 下载 `leeye-init`。运行前先核对脚本内容和版本。若所选版本附带 `SHA256SUMS`，可在同一目录执行 `sha256sum -c SHA256SUMS` 检查文件完整性。
+```bash
+ini
+```
+
+**更新版本**　重新执行上方安装命令，按 **Enter** 确认更新。退出菜单后运行 `ini --version` 查看版本。
+
+**本地运行**　下载 [`leeye-init`](leeye-init) 或克隆仓库后，在脚本所在目录运行 `bash ./leeye-init`。普通用户在交互终端启动时，脚本会自动调用 sudo。
 
 ## 命令行
 
@@ -51,7 +54,7 @@ sudo bash leeye-init
 | 99 | 当前状态 | 与 `--check` 使用相同的检查逻辑 |
 
 1. 先运行状态检查，按需通过菜单 1 安装工具。系统更新、软件包安装及用户创建都不能通过配置批次完整撤销。
-2. 更换 SSH 端口前，在云安全组和启用中的 UFW 放行新端口。使用菜单 3 后，从新终端登录成功再输入 `SSH PORT OK`。确认旧端口关闭后再清理旧规则，并通过菜单 4 校验 Fail2ban。
+2. 更换 SSH 端口前，保留当前 SSH 会话，在云安全组和启用中的 UFW 放行新端口。使用菜单 3 后，从新终端登录成功再输入 `SSH PORT OK`。确认旧端口关闭后再清理旧规则，并通过菜单 4 校验 Fail2ban。
 3. 使用菜单 9 配置管理员、公钥和 sudo。新账户若使用 SSH 密钥登录及密码 sudo，请在登录凭据菜单选 3，设置本地账户密码及公钥。在另一终端确认登录和提权都正常，再按需进入菜单 5。切换到密码 sudo 时，新终端应验证 `sudo -k true` 后再输入 `SUDO OK`。关闭 SSH 密码认证前后均需输入 `KEY LOGIN OK`。
 4. 其他模块按需使用。再次运行菜单 99，复核有效端口、认证范围、时间同步和持久化状态。
 
@@ -88,5 +91,7 @@ sudo ini --restore BATCH
 | `/swapfile`、`/etc/fstab` | Swap 文件和持久化条目 |
 
 ## 维护脚本
+
+运行环境为 Bash 4.3 或更高版本、systemd、APT、GNU coreutils 和 util-linux。已在 Debian 12 和 Ubuntu 24.04 的 amd64 云镜像上测试。
 
 直接编辑根目录的 `leeye-init`。修改后可用 `bash -n leeye-init` 检查语法，安装 ShellCheck 后还可运行 `shellcheck leeye-init`。
